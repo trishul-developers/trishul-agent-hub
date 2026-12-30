@@ -10,13 +10,36 @@ import sys
 import tarfile
 import tempfile
 import zipfile
+from email.parser import BytesParser
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+PATCHED_OTEL = ">=1.45.2,<2"
+
 
 def run(*args: str, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
     subprocess.run(args, check=True, cwd=cwd, env=env, timeout=240)
+
+
+def verify_wheel_security_floor(metadata: bytes) -> None:
+    # This helper is called by the host dev environment, never in --exercise.
+    from packaging.requirements import Requirement
+    from packaging.specifiers import SpecifierSet
+    from packaging.utils import canonicalize_name
+
+    requirements = [
+        Requirement(value) for value in BytesParser().parsebytes(metadata).get_all("Requires-Dist", [])
+    ]
+    otel = [req for req in requirements if canonicalize_name(req.name) == "opentelemetry-api"]
+    if (
+        len(otel) != 1
+        or otel[0].marker is not None
+        or otel[0].extras
+        or otel[0].url is not None
+        or otel[0].specifier != SpecifierSet(PATCHED_OTEL)
+    ):
+        raise RuntimeError("wheel lacks the unconditional patched OpenTelemetry API floor")
 
 
 def audit_distributions(wheel: Path, sdist: Path) -> None:
@@ -41,6 +64,7 @@ def audit_distributions(wheel: Path, sdist: Path) -> None:
                 metadata_files.add(path)
             else:
                 raise RuntimeError("unexpected wheel member")
+        verify_wheel_security_floor(archive.read("trishul_agent_hub-0.2.0.dist-info/METADATA"))
     if wheel_files != expected_wheel:
         raise RuntimeError("wheel is missing reviewed package files")
     required_metadata = {
@@ -90,6 +114,67 @@ def audit_distributions(wheel: Path, sdist: Path) -> None:
     print("Wheel and sdist source-member checks passed.")
 
 
+def installed_version(python: Path, name: str) -> str:
+    """Query installed metadata using stdlib only; the affected package is never imported."""
+    result = subprocess.run(
+        [
+            str(python),
+            "-I",
+            "-c",
+            "from importlib.metadata import version; import sys; print(version(sys.argv[1]))",
+            name,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    return result.stdout.strip()
+
+
+def verify_dependency_upgrade(wheel: Path, requirements: Path, venv: Path) -> None:
+    """Prove a normal wheel install upgrades the affected API in a separate isolated venv."""
+    # packaging is dev-only; child interpreter uses stdlib importlib.metadata.
+    from packaging.specifiers import SpecifierSet
+    from packaging.version import Version
+
+    run("uv", "venv", "--python", sys.executable, str(venv))
+    python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    run("uv", "pip", "install", "--python", str(python), "--require-hashes", "-r", str(requirements))
+    # Seed the previous affected *universal wheel* with its prior lockfile digest.
+    # Do not allow an sdist build or import/execute the affected package.
+    affected = venv.parent / "affected-otel.txt"
+    affected.write_text(
+        "opentelemetry-api==1.45.1 "
+        "--hash=sha256:b31553efa588ae44bc306f863c785c5333a9ecc091248c6ee68b4b6c87fdedfb\n",
+        encoding="utf-8",
+    )
+    run(
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        str(python),
+        "--no-deps",
+        "--only-binary",
+        ":all:",
+        "--require-hashes",
+        "-r",
+        str(affected),
+    )
+    if Version(installed_version(python, "opentelemetry-api")) != Version("1.45.1"):
+        raise RuntimeError("failed to seed the affected dependency")
+    # Deliberately allow ordinary dependency resolution, not the frozen graph or --no-deps.
+    run("uv", "pip", "install", "--python", str(python), str(wheel))
+    run("uv", "pip", "check", "--python", str(python))
+    if Version(installed_version(python, "trishul-agent-hub")) != Version("0.2.0"):
+        raise RuntimeError("unexpected installed Hub version")
+    resolved = Version(installed_version(python, "opentelemetry-api"))
+    if resolved not in SpecifierSet(PATCHED_OTEL):
+        raise RuntimeError("wheel install retained an affected OpenTelemetry API version")
+    print(f"Wheel dependency upgrade passed: {resolved}")
+
+
 def build_and_exercise() -> None:
     """Use the exact locked runtime graph, then install the local wheel without re-resolving it."""
     with tempfile.TemporaryDirectory(prefix="thub-wheel-") as temp:
@@ -137,6 +222,7 @@ def build_and_exercise() -> None:
             }
         )
         run(str(python), str(copied), "--exercise", cwd=isolated, env=env)
+        verify_dependency_upgrade(wheels[0], requirements, root / "upgrade-venv")
 
 
 async def call(url: str, token: str, name: str, /, **args: Any) -> dict[str, Any]:
