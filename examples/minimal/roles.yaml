@@ -1,0 +1,9 @@
+roles:
+  implementor:
+    task_kinds: [implement]
+    paths_allow: ["**/*"]
+    paths_deny: []
+    tools: [git]
+    card: cards/implementor.md
+    output: candidate_with_evidence
+    pool: implementor

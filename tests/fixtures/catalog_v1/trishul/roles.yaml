@@ -1,0 +1,132 @@
+roles:
+  architect:
+    task_kinds: [architecture, spec, acceptance]
+    paths_allow:
+      - "docs/**"
+    paths_deny: []
+    tools: [git]
+    leases: []
+    card: cards/architect.md
+    output: report
+
+  controller:
+    task_kinds: [coordinate, integrate, decompose]
+    paths_allow:
+      - "docs/implementation/**"
+    paths_deny: []
+    tools: [git, github_issues_prs]
+    leases: []
+    card: cards/controller.md
+    output: candidate_with_evidence
+
+  core-engineer:
+    task_kinds: [implement]
+    paths_allow:
+      - "Runtime/**"
+      - "Contracts/**"
+      - "Assets/Tests/**"
+    paths_deny: []
+    tools: [git, fast_compile, ci_trigger]
+    leases: []
+    card: cards/core-engineer.md
+    output: candidate_with_evidence
+
+  presentation-engineer:
+    task_kinds: [implement]
+    paths_allow:
+      - "Presentation/**"
+      - "UnityIntegration/**"
+      - "Authoring/**"
+      - "Assets/Tests/**"
+    paths_deny: []
+    tools: [git, fast_compile, ci_trigger]
+    leases: []
+    card: cards/presentation-engineer.md
+    output: candidate_with_evidence
+
+  cross-reviewer:
+    task_kinds: [review]
+    paths_allow: []
+    paths_deny: []
+    tools: [git]
+    leases: []
+    card: cards/cross-reviewer.md
+    output: review
+
+  tier1-reviewer:
+    task_kinds: [review]
+    paths_allow: []
+    paths_deny: []
+    tools: [git]
+    leases: []
+    card: cards/tier1-reviewer.md
+    output: review
+
+  spec-challenger:
+    task_kinds: [challenge, review]
+    paths_allow: []
+    paths_deny: []
+    tools: [git]
+    leases: []
+    card: cards/spec-challenger.md
+    output: review
+
+  performance:
+    task_kinds: [benchmark, implement]
+    paths_allow:
+      - "ci/**"
+      - "Assets/Tests/**"
+    paths_deny: []
+    tools: [git, fast_compile]
+    leases: []
+    card: cards/performance.md
+    output: candidate_with_evidence
+
+  maintenance:
+    task_kinds: [maintain, refactor]
+    paths_allow: []
+    paths_deny: []
+    tools: [git, fast_compile]
+    leases: []
+    card: cards/maintenance.md
+    output: candidate_with_evidence
+
+  executor:
+    task_kinds: [execute, test]
+    paths_allow: []
+    paths_deny: []
+    tools: [git, example-engine-test]
+    leases: []
+    card: cards/executor.md
+    output: report
+
+  unity-operator:
+    task_kinds: [execute, capture, profile]
+    paths_allow: []
+    paths_deny: []
+    tools: [git, unity_editor]
+    leases: [unity-editor]
+    card: cards/unity-operator.md
+    output: report
+
+  visual-inspector:
+    task_kinds: [inspect, review]
+    paths_allow: []
+    paths_deny: []
+    tools: [git]
+    leases: []
+    card: cards/visual-inspector.md
+    output: report
+
+  content-docs:
+    task_kinds: [content, docs]
+    paths_allow:
+      - "Assets/Content/**"
+      - "docs/**"
+    paths_deny:
+      - "Runtime/**"
+      - "Contracts/**"
+    tools: [git, example-content-tool]
+    leases: []
+    card: cards/content-docs.md
+    output: candidate_with_evidence

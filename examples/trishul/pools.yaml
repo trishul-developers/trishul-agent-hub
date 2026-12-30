@@ -1,0 +1,40 @@
+pools:
+  architect:
+  - claude-opus-5.5-high
+  controller:
+  - claude-sonnet-5.5-medium
+  - codex-sol-6.1-medium
+  core-engineer:
+  - codex-sol-6.1-high
+  - claude-sonnet-5.5-high
+  - claude-haiku-5.5-high
+  presentation-engineer:
+  - claude-sonnet-5.5-high
+  - codex-sol-6.1-high
+  cross-reviewer:
+  - claude-sonnet-5.5-high
+  - codex-sol-6.1-high
+  - codex-terra-6.1-high
+  tier1-reviewer:
+  - claude-opus-5.5-high
+  - codex-sol-6.1-high
+  spec-challenger:
+  - codex-sol-6.1-high
+  performance:
+  - codex-sol-6.1-high
+  - claude-sonnet-5.5-high
+  maintenance:
+  - codex-luna-6.1-medium
+  - claude-haiku-5.5-low
+  executor:
+  - claude-haiku-5.5-low
+  - antigravity-flash-3.8-low
+  unity-operator:
+  - antigravity-flash-3.8-low
+  - claude-haiku-5.5-low
+  visual-inspector:
+  - antigravity-flash-3.8-medium
+  - claude-sonnet-5.5-medium
+  content-docs:
+  - antigravity-flash-3.8-medium
+  - codex-luna-6.1-medium

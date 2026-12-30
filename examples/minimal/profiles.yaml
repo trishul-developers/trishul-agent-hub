@@ -1,0 +1,5 @@
+profiles:
+  default-medium:
+    provider: local
+    model: default
+    effort: medium

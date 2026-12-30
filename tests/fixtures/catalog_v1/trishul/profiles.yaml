@@ -1,0 +1,126 @@
+profiles:
+  architect:
+    primary:
+      provider: claude
+      model: opus-5.5
+      effort: high
+
+  controller:
+    primary:
+      provider: claude
+      model: sonnet-5.5
+      effort: medium
+    fallback:
+      - provider: codex
+        model: sol-6.1
+        effort: medium
+
+  core-engineer:
+    primary:
+      provider: codex
+      model: sol-6.1
+      effort: high
+    fallback:
+      - provider: claude
+        model: sonnet-5.5
+        effort: high
+    escalate:
+      provider: claude
+      model: opus-5.5
+      effort: high
+
+  presentation-engineer:
+    primary:
+      provider: claude
+      model: sonnet-5.5
+      effort: high
+    fallback:
+      - provider: codex
+        model: sol-6.1
+        effort: high
+
+  cross-reviewer:
+    primary:
+      provider: claude
+      model: sonnet-5.5
+      effort: high
+    fallback:
+      - provider: codex
+        model: sol-6.1
+        effort: high
+
+  tier1-reviewer:
+    primary:
+      provider: claude
+      model: opus-5.5
+      effort: high
+    fallback:
+      - provider: codex
+        model: sol-6.1
+        effort: high
+
+  spec-challenger:
+    primary:
+      provider: codex
+      model: sol-6.1
+      effort: high
+
+  performance:
+    primary:
+      provider: codex
+      model: sol-6.1
+      effort: high
+    fallback:
+      - provider: claude
+        model: sonnet-5.5
+        effort: high
+
+  maintenance:
+    primary:
+      provider: codex
+      model: luna-6.1
+      effort: medium
+    fallback:
+      - provider: claude
+        model: haiku-5.5
+        effort: low
+
+  executor:
+    primary:
+      provider: claude
+      model: haiku-5.5
+      effort: low
+    fallback:
+      - provider: antigravity
+        model: flash-3.8
+        effort: low
+
+  unity-operator:
+    primary:
+      provider: antigravity
+      model: flash-3.8
+      effort: low
+    fallback:
+      - provider: claude
+        model: haiku-5.5
+        effort: low
+
+  visual-inspector:
+    primary:
+      provider: antigravity
+      model: flash-3.8
+      effort: medium
+    fallback:
+      - provider: claude
+        model: sonnet-5.5
+        effort: medium
+
+  content-docs:
+    primary:
+      provider: antigravity
+      model: flash-3.8
+      effort: medium
+    fallback:
+      - provider: codex
+        model: luna-6.1
+        effort: medium

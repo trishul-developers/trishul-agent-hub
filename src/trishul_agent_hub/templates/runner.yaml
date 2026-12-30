@@ -1,0 +1,93 @@
+hub_url: http://127.0.0.1:8765
+# Use an explicit Windows path; never commit the runtime token.
+token_file: C:/Users/REPLACE_ME/AppData/Roaming/AgentHub/tokens/runtime.owner-pc
+workdir_roots:
+  - E:/Projects/REPLACE_ME/.worktrees
+poll_seconds: 20
+pause_minutes: 60
+data_dir: C:/Users/REPLACE_ME/AppData/Local/AgentHubRunner
+allow_unverified: false  # experimental adapters require an explicit runner CLI opt-in
+adapters:
+  claude_cli:
+    command: claude
+    # Verify each CLI flag and behaviour on the installed version (PLAN_V2 §9).
+    # --effort is sent so the catalog's effort applies; the CLI ignores an unknown value with a warning, not an error.
+    # --strict-mcp-config: only the run's own hub registration counts; a permanent user-level `hub` (thub connect) never applies (M3).
+    run: ["-p", "--output-format", "json", "--model", "{model_id}", "--effort", "{effort}", "--mcp-config", "{mcp_config_path}", "--strict-mcp-config", "--allowedTools", "mcp__hub__*", "{approval_args}"]
+    resume: ["-p", "--output-format", "json", "--model", "{model_id}", "--effort", "{effort}", "--mcp-config", "{mcp_config_path}", "--strict-mcp-config", "--allowedTools", "mcp__hub__*", "--resume", "{session_ref}", "{approval_args}"]
+    activation: stdin
+    approval_args:
+      read_only: ["--permission-mode", "plan"]
+      workspace: ["--permission-mode", "acceptEdits"]
+      full: ["--dangerously-skip-permissions"]
+    mcp:
+      mode: temp_file
+      config:
+        mcpServers:
+          hub:
+            type: http
+            url: "{hub_url}/mcp"
+            headers:
+              Authorization: "Bearer {token}"
+    session_ref:
+      type: json
+      field: session_id
+    limits:
+      patterns: ["rate limit", "usage limit", "overloaded"]
+    empty_output_is_failure: false
+    verified: false
+  codex_cli:
+    command: codex
+    # Verify model/effort support, config keys, and sandbox behavior on Windows.
+    # approval_policy=never refuses MCP calls that are not pre-approved, so the hub server's tools are
+    # pre-approved here; the hub still checks every call against the run token (P6e, Codex 0.166).
+    # The -c mcp_servers.hub.* settings override a user-level `hub` entry: its url is replaced and the run's
+    # bearer token wins over a user-level Authorization header (tests/runner/test_mcp_override.py, Codex 0.166).
+    run: ["exec", "--json", "-c", "model={model_id}", "-c", "model_reasoning_effort={effort}", "-c", "approval_policy=never", "{approval_args}", "-c", "mcp_servers.hub.url={hub_url}/mcp", "-c", "mcp_servers.hub.bearer_token_env_var=AGENT_HUB_TOKEN", "-c", "mcp_servers.hub.default_tools_approval_mode=approve"]
+    resume: ["exec", "resume", "--json", "{session_ref}", "-c", "approval_policy=never", "{approval_args}", "-c", "mcp_servers.hub.url={hub_url}/mcp", "-c", "mcp_servers.hub.bearer_token_env_var=AGENT_HUB_TOKEN", "-c", "mcp_servers.hub.default_tools_approval_mode=approve"]
+    activation: stdin
+    approval_args:
+      read_only: ["-c", "sandbox_mode=read-only"]
+      workspace: ["-c", "sandbox_mode=workspace-write"]
+      full: ["-c", "sandbox_mode=danger-full-access"]
+    mcp:
+      mode: args
+    session_ref:
+      type: jsonl
+      match:
+        type: thread.started
+      field: thread_id
+    limits:
+      patterns: ["rate limit", "usage limit", "quota exceeded"]
+    empty_output_is_failure: false
+    verified: false
+  antigravity_assisted:
+    command: agy
+    # Print mode, prompt delivery and conversation capture verified in P6e (gemini-3.8-flash-low).
+    # Workspace boundary unverified: auto, accept-edits and sandbox write outside the workdir; plan blocks writes.
+    # Headless hub tool calls pass only with the skip flag, so unattended hub work needs an owner-granted full role (PLAN_V2 §6.3).
+    run: ["--output-format", "json", "--model", "{model_id}", "--effort", "{effort}", "{approval_args}", "--print"]
+    resume: ["--output-format", "json", "--model", "{model_id}", "--effort", "{effort}", "--conversation", "{session_ref}", "{approval_args}", "--print"]
+    activation: arg
+    approval_args:
+      read_only: ["--mode", "plan"]
+      workspace: ["--mode", "plan"]
+      full: ["--dangerously-skip-permissions"]
+    mcp:
+      mode: workspace_file
+      path: .agents/mcp_config.json
+      config:
+        mcpServers:
+          hub:
+            serverUrl: "{hub_url}/mcp"
+            headers:
+              Authorization: "Bearer {token}"
+    session_ref:
+      type: json
+      field: conversation_id
+    limits:
+      patterns: ["RESOURCE_EXHAUSTED", "Quota exceeded", "\\b429\\b"]
+    empty_output_is_failure: true
+    verified: false
+
+

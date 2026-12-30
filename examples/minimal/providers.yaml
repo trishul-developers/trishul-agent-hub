@@ -1,0 +1,11 @@
+providers:
+  local:
+    adapter: local_cli
+    concurrency: 1
+    quota:
+      window: unknown
+      weekly_cap: unknown
+    models:
+      default:
+        id: default
+        efforts: [medium]

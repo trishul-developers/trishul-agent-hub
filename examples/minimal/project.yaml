@@ -1,0 +1,12 @@
+catalog_version: 2
+name: minimal-project
+repo_path: .
+base_branch: main
+worktree_root: .worktrees
+risk_tiers:
+  - tier: tier1
+    description: Changes with the highest project risk.
+  - tier: tier2
+    description: Routine implementation and review.
+  - tier: tier3
+    description: Documentation and low-risk work.

@@ -1,0 +1,5 @@
+gates:
+  review:
+    - type: review
+      count: 1
+      cross_provider: false

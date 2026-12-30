@@ -1,0 +1,40 @@
+providers:
+  claude:
+    adapter: claude_cli
+    concurrency: 1
+    quota:
+      window: rolling_5h
+      weekly_cap: unknown
+    models:
+      opus-5.5:
+        id: claude-opus-5-5
+        efforts: [low, medium, high]
+      sonnet-5.5:
+        id: claude-sonnet-5-5
+        efforts: [low, medium, high]
+      haiku-5.5:
+        id: claude-haiku-5-5
+        efforts: [low]
+  codex:
+    adapter: codex_cli
+    concurrency: 1
+    quota:
+      window: unknown
+      weekly_cap: unknown
+    models:
+      sol-6.1:
+        id: "gpt-6.1-sol"
+        efforts: [medium, high]
+      luna-6.1:
+        id: "gpt-6-luna"
+        efforts: [medium]
+  antigravity:
+    adapter: antigravity_assisted
+    concurrency: 1
+    quota:
+      window: unknown
+      weekly_cap: unknown
+    models:
+      flash-3.8:
+        id: "gemini-3.8-flash-low"
+        efforts: [low, medium]

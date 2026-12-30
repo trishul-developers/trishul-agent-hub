@@ -1,0 +1,37 @@
+gates:
+  tier1_gates:
+    - type: review
+      count: 1
+      cross_provider: true
+      role: cross-reviewer
+    - type: review
+      count: 1
+      cross_provider: false
+      role: tier1-reviewer
+    - type: check
+      name: fast_compile
+    - type: check
+      name: EditMode
+    - type: check
+      name: PlayMode
+    - type: check
+      name: red_list_not_growing
+    - type: artifact
+      kind: review_evidence
+  tier2_gates:
+    - type: review
+      count: 1
+      cross_provider: true
+      role: cross-reviewer
+    - type: check
+      name: fast_compile
+    - type: check
+      name: EditMode
+    - type: check
+      name: PlayMode
+  tier3_gates:
+    - type: review
+      count: 1
+      cross_provider: false
+    - type: check
+      name: fast_compile

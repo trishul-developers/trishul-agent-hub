@@ -1,0 +1,16 @@
+catalog_version: 2
+name: example-engineering-project
+repo_path: C:/example/projects/engineering
+base_branch: main
+worktree_root: C:/example/projects/engineering/.worktrees
+risk_tiers:
+- tier: tier1
+  description: Runtime authority, snapshots/hashes, determinism, knowledge filtering,
+    AI, motion
+- tier: tier2
+  description: Authoring, presentation, UI, tools, content
+- tier: tier3
+  description: Documentation
+github:
+  repo: example-org/example-engineering-project
+  bridge_enabled: false

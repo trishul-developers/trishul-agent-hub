@@ -1,0 +1,9 @@
+resources:
+  unity-editor:
+    kind: exclusive
+    ttl_seconds: 300
+    excludes: [unity-batch]
+  unity-batch:
+    kind: exclusive
+    ttl_seconds: 600
+    excludes: [unity-editor]

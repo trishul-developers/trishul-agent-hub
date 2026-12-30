@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security policy
+    url: https://github.com/trishul-developers/trishul-agent-hub/blob/main/SECURITY.md
+    about: Never post exploit details or credentials publicly; arrange private reporting with maintainers

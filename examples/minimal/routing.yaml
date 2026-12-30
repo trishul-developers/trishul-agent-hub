@@ -1,0 +1,13 @@
+task_kinds:
+  implement:
+    portable:
+      tier1: false
+      tier2: true
+      tier3: true
+    never_to: {}
+    gate_set:
+      tier1: review
+      tier2: review
+      tier3: review
+review_rules:
+  cross_provider_required: []

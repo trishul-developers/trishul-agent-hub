@@ -1,0 +1,46 @@
+name: Repository security checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  history-secrets:
+    name: Scan reachable Git history for credentials
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan without printing potential secrets into Actions logs
+        shell: bash
+        run: |
+          # All fetched refs, including tags. Output is intentionally retained
+          # only in the ephemeral runner environment, never uploaded.
+          if docker run --rm \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
+            ghcr.io/trufflesecurity/trufflehog:3.99.7 \
+            git file:///repo --results=verified,unknown --fail \
+            > "$RUNNER_TEMP/trufflehog-private.log" 2>&1; then
+            echo "Reachable-history scan finished without verified/unknown findings."
+          else
+            echo "::error::History scan found a risk or could not complete. Review privately; raw results withheld from Actions logs."
+            exit 1
+          fi
+
+  dependency-review:
+    name: Review dependency changes (public repositories)
+    if: github.event_name == 'pull_request' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v4

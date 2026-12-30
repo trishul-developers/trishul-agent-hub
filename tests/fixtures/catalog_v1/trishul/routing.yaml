@@ -1,0 +1,16 @@
+task_kinds:
+  implement:
+    portable:
+      tier1: false
+      tier2: true
+      tier3: true
+    never_to:
+      tier1: [antigravity]
+      tier2: []
+      tier3: []
+    gate_set:
+      tier1: tier1_gates
+      tier2: tier2_gates
+      tier3: tier3_gates
+review_rules:
+  cross_provider_required: [tier1, tier2]

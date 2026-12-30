@@ -1,0 +1,45 @@
+profiles:
+  claude-opus-5.5-high:
+    provider: claude
+    model: opus-5.5
+    effort: high
+  claude-sonnet-5.5-medium:
+    provider: claude
+    model: sonnet-5.5
+    effort: medium
+  codex-sol-6.1-medium:
+    provider: codex
+    model: sol-6.1
+    effort: medium
+  codex-sol-6.1-high:
+    provider: codex
+    model: sol-6.1
+    effort: high
+  claude-sonnet-5.5-high:
+    provider: claude
+    model: sonnet-5.5
+    effort: high
+  codex-luna-6.1-medium:
+    provider: codex
+    model: luna-6.1
+    effort: medium
+  claude-haiku-5.5-low:
+    provider: claude
+    model: haiku-5.5
+    effort: low
+  claude-haiku-5.5-high:
+    provider: claude
+    model: haiku-5.5
+    effort: high
+  codex-terra-6.1-high:
+    provider: codex
+    model: terra-6.1
+    effort: high
+  antigravity-flash-3.8-low:
+    provider: antigravity
+    model: flash-3.8
+    effort: low
+  antigravity-flash-3.8-medium:
+    provider: antigravity
+    model: flash-3.8
+    effort: medium

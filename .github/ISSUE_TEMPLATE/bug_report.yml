@@ -1,0 +1,54 @@
+name: Bug report
+description: Report reproducible incorrect behavior (do not include credentials)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove tokens, session handles, personal paths, provider prompts, private customer information and logs containing secrets.
+        For vulnerabilities, follow SECURITY.md and report privately.
+  - type: input
+    id: version
+    attributes:
+      label: Hub version or commit
+      placeholder: "thub --version or Git SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows
+        - Linux / WSL
+        - macOS
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Provide a minimal reproduction using synthetic data
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Actual behavior (sanitized)
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have removed credentials, private messages, sensitive paths and other confidential data
+          required: true

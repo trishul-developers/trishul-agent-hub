@@ -1,0 +1,21 @@
+# Connect targets for `thub connect <app>` (messenger.md section 6.1). One entry per client app:
+#   file    the user-level file the client reads its MCP servers from (~ is expanded)
+#   writer  json-headers-helper | toml-headers-helper (HTTP, token from a helper command)
+#           | json-stdio (stdio, the token is read by `thub bridge`)
+#   provider the provider name recorded on the app's sessions
+#   msix_package optional prefix of the app's MSIX package folder under %LOCALAPPDATA%\Packages
+# The app name is the key. No token is ever written to these files.
+targets:
+  claude-code:
+    file: ~/.claude.json
+    writer: json-headers-helper
+    provider: claude
+    msix_package: Claude_
+  codex:
+    file: ~/.codex/config.toml
+    writer: toml-headers-helper
+    provider: codex
+  antigravity:
+    file: ~/.gemini/config/mcp_config.json
+    writer: json-stdio
+    provider: antigravity
